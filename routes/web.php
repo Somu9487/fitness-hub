@@ -56,5 +56,6 @@ Route::middleware('auth')->group(function () {
     Route::post('trainer-bookings/{booking}/cancel', [PersonalTrainerController::class, 'cancelBooking'])->name('trainers.cancel');
     Route::post('/bookings/{id}/cancel', [PersonalTrainerController::class, 'cancel'])
     ->name('bookings.cancel');
+    Route::resource('plans', PlanController::class);
 
 });

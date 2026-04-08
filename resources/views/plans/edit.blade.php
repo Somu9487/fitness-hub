@@ -1,92 +1,174 @@
 @extends('layouts.app')
-@section('title', 'Edit Plan')
-@section('page-title', 'Edit Membership Plan')
+
+@section('title','Edit Plan')
+@section('page-title','Edit Plan')
 
 @section('content')
-<div style="max-width:600px;">
-
-<div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1.5rem;">
-    <a href="{{ route('plans.index') }}" class="btn-icon"><i class="bi bi-arrow-left"></i></a>
-    <span style="color:var(--text-3);font-size:.85rem;">Back to Plans</span>
-</div>
 
 @php
-    // Safely decode features — handle string, array, or null
-    $featuresRaw = $plan->features;
-    if (is_string($featuresRaw)) {
-        $featuresArr = json_decode($featuresRaw, true) ?? [];
-    } elseif (is_array($featuresRaw)) {
-        $featuresArr = $featuresRaw;
-    } else {
-        $featuresArr = [];
+    // JSON decoding logic for features
+    $features = $plan->features;
+
+    if (is_string($features)) {
+        $features = json_decode($features, true);
     }
-    $featuresText = old('features_text', implode("\n", $featuresArr));
+
+    if (!is_array($features)) {
+        $features = [];
+    }
 @endphp
 
-<div class="card-dark">
-<form method="POST" action="{{ route('plans.update', $plan) }}">
-@csrf
-@method('PUT')
+<style>
+    /* Card & Container Styling */
+    .form-card {
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(0,0,0,.06);
+    }
 
-    <div class="mb-3">
-        <label class="form-label-dark">Plan Name <span style="color:var(--accent);">*</span></label>
-        <input type="text" name="name" class="form-ctrl"
-            value="{{ old('name', $plan->name) }}"
-            placeholder="e.g. Monthly Standard" required>
+    /* Input Fields */
+    .custom-input {
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+        padding: 10px;
+        transition: .2s;
+    }
+
+    .custom-input:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 2px rgba(99,102,241,.15);
+        outline: none;
+    }
+
+    /* Labels & Typography */
+    .form-label {
+        font-weight: 600;
+        font-size: .85rem;
+        margin-bottom: 6px;
+        color: #374151;
+    }
+
+    /* Features Preview Section */
+    .feature-preview {
+        background: #f9fafb;
+        border-radius: 12px;
+        padding: 15px;
+        border: 1px dashed #d1d5db;
+        min-height: 150px;
+    }
+
+    .feature-item {
+        font-size: 0.8rem;
+        color: #4b5563;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+    }
+
+    /* Buttons */
+    .btn-dark {
+        border-radius: 10px;
+        background-color: #1f2937;
+        border: none;
+    }
+    
+    .btn-light {
+        border-radius: 10px;
+        background-color: #f3f4f6;
+    }
+</style>
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <a href="{{ route('plans.index') }}" class="text-decoration-none text-muted">
+            ← Back to Plans
+        </a>
     </div>
 
-    <div class="row g-3 mb-3">
-        <div class="col-md-6">
-            <label class="form-label-dark">Price (₹) <span style="color:var(--accent);">*</span></label>
-            <input type="number" name="price" class="form-ctrl"
-                value="{{ old('price', $plan->price) }}"
-                min="0" step="0.01" required>
-        </div>
-        <div class="col-md-6">
-            <label class="form-label-dark">Duration <span style="color:var(--accent);">*</span></label>
-            <select name="duration_days" class="form-ctrl" required>
-                @php $sel = old('duration_days', $plan->duration_days ?? 30); @endphp
-                <option value="30"  {{ $sel==30  ? 'selected':'' }}>30 days — 1 Month</option>
-                <option value="60"  {{ $sel==60  ? 'selected':'' }}>60 days — 2 Months</option>
-                <option value="90"  {{ $sel==90  ? 'selected':'' }}>90 days — 3 Months</option>
-                <option value="180" {{ $sel==180 ? 'selected':'' }}>180 days — 6 Months</option>
-                <option value="365" {{ $sel==365 ? 'selected':'' }}>365 days — 1 Year</option>
-            </select>
-        </div>
-    </div>
+    <div class="form-card p-4">
+        <h5 class="fw-bold mb-4 text-dark">📦 Edit Membership Plan</h5>
 
-    <div class="mb-3">
-        <label class="form-label-dark">Description</label>
-        <textarea name="description" class="form-ctrl" rows="2"
-            placeholder="Brief plan description...">{{ old('description', $plan->description) }}</textarea>
-    </div>
+        <form method="POST" action="{{ route('plans.update', $plan->id) }}">
+            @csrf
+            @method('PUT')
 
-    <div class="mb-3">
-        <label class="form-label-dark">
-            Features
-            <span style="color:var(--text-3);font-weight:400;">(one per line)</span>
-        </label>
-        <textarea name="features_text" class="form-ctrl" rows="5"
-            placeholder="Unlimited gym access&#10;Locker room&#10;Personal trainer">{{ $featuresText }}</textarea>
-    </div>
+            <div class="row g-4">
 
-    <div class="mb-4" style="display:flex;align-items:center;gap:.6rem;">
-        <input type="checkbox" name="is_active" id="isActive" value="1"
-            {{ old('is_active', $plan->is_active) ? 'checked' : '' }}
-            style="width:16px;height:16px;accent-color:var(--accent);">
-        <label for="isActive" style="font-size:.85rem;color:var(--text-2);cursor:pointer;margin:0;">
-            Plan is active and visible
-        </label>
-    </div>
+                <div class="col-md-6">
+                    <label class="form-label">Plan Name *</label>
+                    <input type="text" name="name" value="{{ old('name', $plan->name) }}" class="form-control custom-input" required>
+                </div>
 
-    <div style="display:flex;gap:.75rem;justify-content:flex-end;">
-        <a href="{{ route('plans.index') }}" class="btn-ghost">Cancel</a>
-        <button type="submit" class="btn-accent" style="padding:.6rem 1.8rem;">
-            <i class="bi bi-check-circle-fill"></i> Update Plan
-        </button>
-    </div>
+                <div class="col-md-6">
+                    <label class="form-label">Price (₹) *</label>
+                    <input type="number" name="price" value="{{ old('price', $plan->price) }}" class="form-control custom-input" required>
+                </div>
 
-</form>
+                <div class="col-md-6">
+                    <label class="form-label">Duration *</label>
+                    <select name="duration" class="form-select custom-input">
+                        <option value="30" {{ old('duration', $plan->duration) == 30 ? 'selected' : '' }}>30 Days</option>
+                        <option value="60" {{ old('duration', $plan->duration) == 60 ? 'selected' : '' }}>60 Days</option>
+                        <option value="90" {{ old('duration', $plan->duration) == 90 ? 'selected' : '' }}>90 Days</option>
+                        <option value="180" {{ old('duration', $plan->duration) == 180 ? 'selected' : '' }}>180 Days</option>
+                        <option value="365" {{ old('duration', $plan->duration) == 365 ? 'selected' : '' }}>365 Days</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label d-block">Plan Visibility</label>
+                    <div class="form-check form-switch mt-2">
+                        <input type="hidden" name="is_active" value="0">
+                        <input type="checkbox" name="is_active" {{ $plan->is_active ? 'checked' : '' }} value="1" class="form-check-input">
+                        <label class="form-check-label">Available for members</label>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <label class="form-label">Short Description</label>
+                    <textarea name="description" rows="2" class="form-control custom-input">{{ old('description', $plan->description) }}</textarea>
+                </div>
+
+                <div class="col-md-7">
+                    <label class="form-label text-primary">Features (one per line) *</label>
+                    <textarea name="features" rows="6" class="form-control custom-input" placeholder="Example:&#10;Access to Gym&#10;Free Trainer&#10;Steam Bath">{{ old('features', is_array($features) ? implode("\n", $features) : $features) }}</textarea>
+                    <small class="text-muted mt-1 d-block">Separate each feature by pressing Enter.</small>
+                </div>
+
+                <div class="col-md-5">
+                    <label class="form-label">Current Saved Preview</label>
+                    <div class="feature-preview">
+                        <span class="badge bg-dark mb-2">
+                            {{ count($features) }} Features
+                        </span>
+
+                        @if(count($features))
+                        <div class="mt-2">
+                            @foreach($features as $f)
+                                <div class="feature-item">
+                                    <i class="bi bi-check2-circle text-success me-2"></i> 
+                                    {{ $f }}
+                                </div>
+                            @endforeach
+                        </div>
+                        @else
+                        <p class="small text-muted mb-0">No features listed.</p>
+                        @endif
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="d-flex justify-content-end mt-5 gap-2">
+                <a href="{{ route('plans.index') }}" class="btn btn-light px-4">Cancel</a>
+                <button type="submit" class="btn btn-dark px-4">
+                    <i class="bi bi-check-lg me-1"></i> Update Plan
+                </button>
+            </div>
+
+        </form>
+    </div>
 </div>
-</div>
+
 @endsection

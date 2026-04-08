@@ -151,7 +151,6 @@ if ($type === 'monthly') {
         }
 
         $booking = TrainerBooking::create([
-            //'booking_id'     => TrainerBooking::generateBookingId(),
             'member_id'      => $request->member_id,
             'trainer_id'     => $request->trainer_id,
             'package_type'   => $request->package_type,
@@ -159,12 +158,10 @@ if ($type === 'monthly') {
             'amount'         => $amount,
             'status'         => 'confirmed',
             'payment_status' => 'pending',
-            'date'           => $startDate, 
             'start_date'     => $request->start_date,
             'end_date'       => $endDate,
             'notes'          => $request->notes,
         ]);
-
         return redirect()->route('trainers.bookings')
                          ->with('success', "Booking {$booking->booking_id} confirmed!");
     }
